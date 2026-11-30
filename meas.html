@@ -726,7 +726,7 @@
   <div class="save-kiban-row" style="margin-bottom:4px;">
     <span class="save-kiban-label">キーパッド</span>
     <span id="kpModeInfo" style="font-size:10px;color:var(--text-faint);"></span>
-    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1130c</span>
+    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1130d</span>
   </div>
   <div class="kp-mode-row" id="kpModeRow">
     <button class="kp-mode-btn" data-mode="auto">自動</button>
@@ -2173,6 +2173,11 @@ function memoSyncNow() {
         if (putXhr.status === 200 || putXhr.status === 201) {
           _notify('メモ同期OK');
           done('同期済み ' + _memoFmt(Date.now()));
+        } else if (putXhr.status === 409 && /secret/i.test(putXhr.responseText || '')) {
+          // GitHubのシークレット保護：メモにトークン・APIキーらしき文字列があると拒否される（再試行しても無駄）
+          _notify('メモ同期NG：メモ内にトークン/パスワードらしき文字列があるためGitHubが拒否');
+          done('同期不可：メモに秘密情報らしき文字列あり');
+          alert('共有できませんでした。\nどれかのメモに、トークン・APIキー・パスワードのような文字列が入っています。\nGitHubが公開防止のため拒否しました。該当部分を消してから「同期」を押してください。');
         } else if ((putXhr.status === 409 || putXhr.status === 422) && triesLeft > 0) {
           // 409/422：shaがずれた → ファイル一覧から最新shaを取り直して再試行
           var sentSha = sha;
