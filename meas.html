@@ -131,14 +131,6 @@
     .mh-cur::after { content: ' ✎'; font-weight: 400; color: var(--text-sub); }
     .mh-cur:active { background: var(--surface); }
     .mh-prev { font-size: 13px; color: #7FB3FF; }
-    /* Wm2Bのホームへ戻るボタン：スマホ表示で、本体に埋め込まれず単独で開いている時だけ出す
-       （以前の「測定」キーやアプリの開き直しで meas.html 単独の画面に来ると、ドックが無く戻れなかった） */
-    .mh-home { display: none; }
-    html.ph.solo .mh-home {
-      display: inline-block; margin-right: 8px; padding: 3px 10px;
-      font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-    }
     .mh-prev::before { content: '｜'; margin: 0 8px; color: var(--text-faint); font-weight: 400; }
 
     /* ===== DIFF CELL ===== */
@@ -316,20 +308,6 @@
     .hist-pending   { float: right; font-size: 9px; font-weight: 700; color: #ff9800; border: 1px solid #ff9800; border-radius: 4px; padding: 1px 4px; margin-right: 18px; }
     .hist-empty     { font-size: 12px; color: var(--text-faint); padding: 16px 10px; text-align: center; }
     .hist-item-kiban { font-size: 15px; font-weight: 700; color: var(--text); word-break: break-all; }
-    /* 機番カード（LOGの機番一覧。スマホ表示は2列） */
-    #histList { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 8px; }
-    body.ph #histList { grid-template-columns: 1fr 1fr; }
-    #histList .hist-empty { grid-column: 1 / -1; }
-    .hist-item.hist-card {
-      position: relative; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--surface-2); padding: 10px 10px 8px; min-height: 86px;
-      box-shadow: 0 1px 2px rgba(0,0,0,.35);
-    }
-    .hist-item.hist-card.selected { border-color: var(--accent); border-left: 1px solid var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .hist-card .hist-item-kiban { font-size: 17px; padding-right: 44px; }
-    .hist-card.ag-done .hist-item-kiban { color: #4ADE80; }
-    .hist-card .hist-pending { position: absolute; top: 8px; right: 8px; float: none; margin: 0; }
-    .hist-card-meta { margin-top: 6px; font-size: 11px; color: var(--text-faint); }
     .hist-item-tags {
       margin-top: 4px;
       display: -webkit-box; display: -webkit-flex; display: flex;
@@ -391,8 +369,6 @@
     .hr-tbl td.diff-warn { color: #fff; font-weight: 700; }
     .hr-tbl td.diff-ng  { color: #ff9800; font-weight: 700; }
     .hr-ph-hd { font-size: 12px; font-weight: 700; padding: 6px 2px 3px; }
-    .hr-judge { display: block; font-size: 11px; font-weight: 600; }
-    .hr-tbl td.hr-carry { color: var(--text-sub); }
     .hr-ph-u  { color: #FFEB3B; }
     .hr-ph-v  { color: #69d469; }
     .hr-ph-w  { color: #5bc8ff; }
@@ -410,11 +386,6 @@
     }
     .save-panel.show { display: block; }
     .save-panel-title { font-size: 12px; font-weight: 700; color: var(--text-faint); margin-bottom: 8px; }
-    .opt-title { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; }
-    .opt-x {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
-      color: var(--text); font-size: 13px; font-weight: 700; padding: 6px 12px; cursor: pointer; font-family: inherit;
-    }
     /* 機番行 */
     .save-kiban-row {
       display: -webkit-box; display: -webkit-flex; display: flex;
@@ -449,6 +420,64 @@
       font-family: inherit; outline: none;
       min-height: 34px;
       -webkit-appearance: none; appearance: none;
+    }
+
+    /* ===== メモページ（オプション→メモ。端末間でGitHub共有） ===== */
+    .memo-view {
+      display: none;
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 400;
+      background: var(--bg, #1A1614);
+      -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column;
+    }
+    .memo-view.show { display: -webkit-box; display: -webkit-flex; display: flex; }
+    .memo-hd {
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+      gap: 8px; padding: 10px 12px;
+      background: var(--surface); border-bottom: 2px solid var(--accent);
+    }
+    .memo-hd-title { font-size: 15px; font-weight: 700; color: var(--text-sub); }
+    .memo-sync-info { font-size: 10px; color: var(--text-faint); margin-left: auto; }
+    .memo-hd button {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-sub); font-size: 13px; font-weight: 700;
+      padding: 7px 12px; border-radius: 7px; cursor: pointer; font-family: inherit;
+    }
+    .memo-hd .memo-new { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .memo-body {
+      -webkit-box-flex: 1; -webkit-flex: 1; flex: 1;
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      min-height: 0;
+    }
+    .memo-list {
+      width: 34%; max-width: 280px; min-width: 160px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .memo-item {
+      padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .memo-item.sel { background: var(--surface-2); border-left: 3px solid var(--accent); }
+    .memo-item-title { font-size: 13px; font-weight: 700; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .memo-item-date  { font-size: 10px; color: var(--text-faint); margin-top: 2px; }
+    .memo-empty { padding: 20px 12px; font-size: 12px; color: var(--text-faint); }
+    .memo-edit {
+      -webkit-box-flex: 1; -webkit-flex: 1; flex: 1;
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column;
+      padding: 10px 12px; min-width: 0;
+    }
+    .memo-textarea {
+      -webkit-box-flex: 1; -webkit-flex: 1; flex: 1;
+      width: 100%; box-sizing: border-box; resize: none;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text-sub);
+      font-size: 16px; line-height: 1.5; padding: 10px;
+      font-family: inherit; outline: none; -webkit-appearance: none;
+    }
+    .memo-edit-foot {
+      display: -webkit-box; display: -webkit-flex; display: flex;
+      gap: 8px; margin-top: 8px;
     }
 
     /* ===== 印刷プレビュー（A4紙面） ===== */
@@ -516,68 +545,6 @@
     .pp-ctbl .diff-warn { color: #111; font-weight: 700; text-decoration: underline; }
     .pp-ctbl .diff-ng   { color: #ea580c; font-weight: 700; }
 
-    /* ===== スマホ用レイアウト（body.ph）：左サイドバーを画面下のバーにして、測定欄を全幅で使う =====
-       切替は オプション →「画面レイアウト」。自動＝画面幅600px未満でスマホ扱い（_applyLayout）。
-       --ph-bar は下部バーの高さ（JSの _phPad が実測して入れる）。 */
-    body.ph { --side-w: 0px; }
-    /* スマホ表示は body をスクロール枠にせず、画面（iframe内なら iframe の画面）ごとスクロールさせる。
-       body が枠だと、電卓タブに埋め込んだ iPhone で一覧が指でスクロールできず数件しか見えなかった */
-    html.ph body { height: auto; min-height: 100%; overflow: visible; }
-    body.ph .main { padding: 8px 6px calc(var(--ph-bar, 0px) + 12px); }
-    body.ph .bb-side {
-      top: auto; right: 0; width: auto;
-      border-right: none; border-top: 2px solid var(--accent);
-      padding: 6px 6px calc(env(safe-area-inset-bottom, 0px) + 6px);
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-      overflow: visible;
-    }
-    body.ph .bb-kiban { display: none; }   /* 機番は上の測定ヘッダーに出ているので省く */
-    body.ph .bb-kiban-row { grid-column: 1 / span 3; grid-row: 1; -webkit-flex-direction: row; flex-direction: row; -webkit-align-items: center; align-items: center; gap: 6px; }
-    body.ph .bb-kiban-lbl { -webkit-flex-shrink: 0; flex-shrink: 0; }
-    body.ph .bb-kiban-input { padding: 6px 8px; }
-    body.ph #applyBtn { grid-column: 4; grid-row: 1; padding: 8px 2px; font-size: 13px; }
-    body.ph .bb-status-row { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(4, 1fr); }
-    body.ph .bb-divider { grid-column: 1 / -1; margin: 0; }
-    body.ph .bb-btn { padding: 12px 2px; font-size: 13px; }
-    /* 測定開始後は機番・ステータス欄をたたむ（ヘッダーの機番をタップすると開く＝reopenSetup） */
-    body.ph:not(.ph-setup) .bb-kiban-row,
-    body.ph:not(.ph-setup) #applyBtn,
-    body.ph:not(.ph-setup) .bb-status-row,
-    body.ph:not(.ph-setup) .bb-divider { display: none; }
-    /* 測定欄：3列が収まるよう余白・×ボタン・前回値を詰める */
-    body.ph .phase-block { margin-bottom: 10px; }
-    body.ph .meas-tbl th { padding: 4px 3px; }
-    body.ph .meas-tbl td { padding: 3px 2px; }
-    body.ph .col-reset { font-size: 11px; padding: 2px 4px; }
-    body.ph .meas-in { padding: 6px 2px; }
-    body.ph .meas-x { padding: 6px 6px; font-size: 17px; }
-    body.ph .meas-prev { min-width: 0; padding: 0 3px; font-size: 13px; }
-    body.ph .meas-header { padding: 6px 8px; margin-bottom: 8px; }
-    body.ph .mh-cur { font-size: 13px; }
-    body.ph .mh-prev { font-size: 12px; }
-    body.ph .mh-prev::before { margin: 0 4px; }
-    body.ph .toast { bottom: calc(var(--ph-bar, 0px) + 12px); }
-    /* オプションは下部バーの上に出し、画面より長い時はパネルの中でスクロール（バーのボタンを隠さない） */
-    body.ph .save-panel {
-      bottom: var(--ph-bar, 0px); max-height: calc(100vh - var(--ph-bar, 0px));
-      overflow-y: auto; -webkit-overflow-scrolling: touch;
-    }
-    body.ph .opt-title { position: -webkit-sticky; position: sticky; top: -10px; z-index: 1; background: var(--surface); padding: 4px 0; margin-top: -4px; }
-    /* 履歴：機番一覧を全件出し、機番をタップしたら一覧と入れ替えで詳細を出す（「◀ 機番一覧へ」で戻る） */
-    body.ph .hist-view { height: auto; min-height: 100vh; -webkit-flex-direction: column; flex-direction: column; padding-bottom: var(--ph-bar, 0px); }
-    body.ph .hist-sidebar { width: auto; max-width: none; min-width: 0; overflow-y: visible; border-right: none; }
-    body.ph .hist-detail { display: none; overflow-y: visible; }
-    body.ph .hist-view.show-detail .hist-sidebar { display: none; }
-    body.ph .hist-view.show-detail .hist-detail { display: block; }
-    .hist-list-back { display: none; }
-    body.ph .hist-list-back {
-      display: block; width: 100%; margin-bottom: 10px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-      color: var(--text); font-size: 14px; font-weight: 700; padding: 11px; font-family: inherit; cursor: pointer;
-    }
-    body.ph.hist-open .bb-kiban-row, body.ph.hist-open #applyBtn,
-    body.ph.hist-open .bb-status-row, body.ph.hist-open .bb-divider { display: none; }   /* LOG中は機番欄をたたむ */
-
     @media print {
       @page { size: A4; margin: 10mm; }
       body * { visibility: hidden; }
@@ -598,7 +565,6 @@
 <main class="main">
 
   <div class="meas-header" id="measHeader">
-    <a class="mh-home" href="./" aria-label="Wm2Bのホームへ">⌂ Wm2B</a>
     <button class="mh-cur" id="mhCur" type="button" onclick="reopenSetup()">機番未設定</button>
     <div class="mh-prev" id="mhPrev">前回値: —</div>
   </div>
@@ -756,11 +722,11 @@
 
 <!-- ===== オプションパネル（画面下部） ===== -->
 <div class="save-panel" id="optionPanel">
-  <div class="save-panel-title opt-title">オプション<button class="opt-x" type="button" onclick="closeOptionPanel()">✕ 閉じる</button></div>
+  <div class="save-panel-title">オプション</div>
   <div class="save-kiban-row" style="margin-bottom:4px;">
     <span class="save-kiban-label">キーパッド</span>
     <span id="kpModeInfo" style="font-size:10px;color:var(--text-faint);"></span>
-    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1005b</span>
+    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1130a</span>
   </div>
   <div class="kp-mode-row" id="kpModeRow">
     <button class="kp-mode-btn" data-mode="auto">自動</button>
@@ -768,16 +734,6 @@
     <button class="kp-mode-btn" data-mode="off">常にOFF</button>
   </div>
   <div style="font-size:10px;color:var(--text-faint);margin-bottom:10px;">自動＝タブレット／スマホは画面キーパッド、PCは自前のキーボード</div>
-  <div class="save-kiban-row" style="margin-bottom:4px;">
-    <span class="save-kiban-label">画面レイアウト</span>
-    <span id="lyModeInfo" style="font-size:10px;color:var(--text-faint);"></span>
-  </div>
-  <div class="kp-mode-row" id="lyModeRow">
-    <button class="kp-mode-btn" data-mode="auto">自動</button>
-    <button class="kp-mode-btn" data-mode="phone">スマホ</button>
-    <button class="kp-mode-btn" data-mode="wide">タブレット・PC</button>
-  </div>
-  <div style="font-size:10px;color:var(--text-faint);margin-bottom:10px;">自動＝画面の幅が狭い（スマホ縦向き）時だけ、操作ボタンを画面の下に並べる</div>
   <div style="text-align:center;margin-bottom:10px;">
     <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAADMklEQVR4nO2c243bOBSGv7Mi4EcKmAKmFKmDlBRsSduBWMoUMID4aIDGnwdSGo03QDBxIt8OH2Tq8kEkRJw7beLLLf3zdQYccsghhxxyyKHHhKy1AMkCNgI2cjIbs7WDmZmNVxmeQztCof4ME0B+AeK7CU4B8osgd6UdANt7eA5dDcpNANiYD7IxByAWSK+FesMsXG94Du0GhfMLw38vCEoQuUfDm/2hNzl0r1AsizERJbPX8tfe5NAtQouMiAIykPr3oGF+KcApiHwQZNhGsm58Tg79ASiZmVkPDG8H2chqUbB4HWZmn6H9hufQ3jLi56HseDTS69GaBLnwTQ7dB4QkiWEGoJOmWDY91bbelSRNNz4nhy6B2jefYoFBzYrUFNWkwjC3gyY6MfiKeHToXEZAlDTRlkU9rI+4jHgWaFkCpfYgSpADVkPZAKnv9Anab3gO7S8jquFA13qagaFKhmY9wGpWuIx4ZGj5yEBTGFVNFKS5a/pj7bkd8fhQ9T4NumLk0EzLNNZr2KB6aoLVS73xOTl0CbTxNZqHEUtzLqpkWLwOTe59PgW0+BoqVJuhxSMAFnezrhKi3Pt8Ami1Iz59/WHjkYI0ezziaaBNNlzJqqUgS/17oNoWdKWaFcPcm9sRTwNVeRBLra+T5q65mx9KJPVdTXzdy5wcukRraO6amqih7NiyGcva2KoT1xoPDX14n6h5l50gGxCFDdPRRA5F5IO8zvLxoTWv0WKW57nPGrCqgUuPWT4DtK2zHHQykQNK32ZseAsYhALxaCL3+w/PoatB8WiQQw1KQA7o39eCpFLLsG1cM+T3MieHfh9qSa5aant0+z7DkvukhSc+Tu9jTg5daFkC0BWlb52Ao0GcsWQAuRbiejziCaA1ir24oDXpPXfbysoqI/CKmWeClj1drRZ7jT1o7kQys6pTxisNz6HdoP/t6Up9h1L/HpSsK1VkAFjdC7rz8By6PjTMJ2N4C2zMSzMzTfmwVNbc25wc+kI739MlEDZMJQgKRiwojV3Zbv+88Tk5dAm01lkCrSBiqZip+zVmWEosPWb5DJDp18+cN/9nMocccsghhxxyCOAHNDg7RXkYZvYAAAAASUVORK5CYII=" alt="アプリURL QRコード" style="width:110px;height:110px;background:#fff;padding:6px;border-radius:8px;">
     <div style="font-size:10px;color:var(--text-faint);margin-top:4px;">h2ec9629.github.io/reminder-app/meas.html</div>
@@ -795,6 +751,9 @@
     <button class="save-act-ok"     onclick="saveOptionPat()">PAT保存</button>
   </div>
   <div class="save-act-row" style="margin-top:8px;">
+    <button class="save-act-ok" style="-webkit-flex:1;flex:1;" onclick="openMemoView()">📝 メモ（端末間で共有）</button>
+  </div>
+  <div class="save-act-row" style="margin-top:8px;">
     <button class="save-act-ok" style="-webkit-flex:1;flex:1;" onclick="forceUpdate()">Update（強制更新）</button>
   </div>
   <div class="save-act-row" style="margin-top:8px;">
@@ -806,6 +765,27 @@
       <button class="col-reset" onclick="clearDebugLog()">消去</button>
     </div>
     <pre id="debugLogBox" style="background:var(--bg-2);border:1px solid var(--border);border-radius:6px;padding:6px;font-size:11px;color:var(--text-sub);max-height:120px;overflow-y:auto;white-space:pre-wrap;margin:0;font-family:inherit;"></pre>
+  </div>
+</div>
+
+<!-- ===== メモページ ===== -->
+<div class="memo-view" id="memoView">
+  <div class="memo-hd">
+    <button onclick="closeMemoView()">◀ 戻る</button>
+    <span class="memo-hd-title">メモ</span>
+    <span class="memo-sync-info" id="memoSyncInfo"></span>
+    <button onclick="memoSyncNow()">同期</button>
+    <button class="memo-new" onclick="memoNew()">＋ 新規</button>
+  </div>
+  <div class="memo-body">
+    <div class="memo-list" id="memoList"></div>
+    <div class="memo-edit">
+      <textarea class="memo-textarea" id="memoText" placeholder="左の「＋ 新規」でメモを作成" disabled></textarea>
+      <div class="memo-edit-foot">
+        <button class="save-act-cancel" onclick="memoDelete()">削除</button>
+        <button class="save-act-ok" onclick="memoSaveCurrent(true)">保存して共有</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -877,42 +857,6 @@ function _applyKeypadMode() {
   }
   document.getElementById('kpModeInfo').textContent =
     '現在：' + (on ? '画面キーパッド' : '自前キーボード') + (m === 'auto' ? '（自動判定）' : '（手動）');
-}
-// ===== 画面レイアウトの切替（スマホ＝下部バー／タブレット・PC＝左サイドバー） =====
-// 設定は ojisan_mailbox_cfg_v1 の layoutMode（'auto' | 'phone' | 'wide'）に保存。
-var _phSetupOpen = false;   // スマホ表示で、測定開始後に機番・ステータス欄を開き直しているか
-function _getLayoutMode() { return _getMeasCfg().layoutMode || 'auto'; }
-function _isPhoneLayout() {
-  var m = _getLayoutMode();
-  return m === 'phone' || (m === 'auto' && window.innerWidth < 600);
-}
-function setLayoutMode(mode) {
-  var cfg = _getMeasCfg();
-  cfg.layoutMode = mode;
-  try { localStorage.setItem('ojisan_mailbox_cfg_v1', JSON.stringify(cfg)); } catch (e) {}
-  _applyLayout();
-}
-function _setBodyClass(name, on) {
-  var b = document.body;
-  if (on) b.classList.add(name); else b.classList.remove(name);
-}
-function _applyLayout() {
-  var ph = _isPhoneLayout(), m = _getLayoutMode(), i, btns;
-  _setBodyClass('ph', ph);
-  if (ph) document.documentElement.classList.add('ph'); else document.documentElement.classList.remove('ph');
-  _setBodyClass('ph-setup', ph && (!_setupDone || _phSetupOpen));
-  btns = document.getElementById('lyModeRow').getElementsByTagName('button');
-  for (i = 0; i < btns.length; i++) {
-    btns[i].className = 'kp-mode-btn' + (btns[i].getAttribute('data-mode') === m ? ' sel' : '');
-  }
-  document.getElementById('lyModeInfo').textContent =
-    '現在：' + (ph ? 'スマホ' : 'タブレット・PC') + (m === 'auto' ? '（自動判定）' : '（手動）');
-  _phPad();
-}
-// 下部バーの高さぶん、測定欄の下に余白を取る（バーの段数が変わるので実測する）
-function _phPad() {
-  var bar = document.getElementById('bbSide');
-  document.body.style.setProperty('--ph-bar', _isPhoneLayout() ? bar.offsetHeight + 'px' : '0px');
 }
 function _showKeypad() {
   document.getElementById('numKeypad').className = 'num-keypad show';
@@ -1011,22 +955,9 @@ function _setDiff(dEl, numStr, lblStr, color) {
   }
 }
 
-// 差数→判定の文言（測定画面・ログ共用）。1.83～1.97が正常、外れたら1.90との差を角数(0.125で1/2角)と締め/緩めで出す
-function _judgeLabel(diff) {
-  if (diff >= 1.83 && diff <= 1.97) return '[正常]';
-  var gap    = Math.round((1.90 - diff) * 1000) / 1000;
-  var dir    = gap > 0 ? '緩め' : '締め';
-  var full   = Math.floor(Math.round(Math.abs(gap) / 0.125));
-  var whole  = Math.floor(full / 2);
-  var half   = (full % 2 === 1);
-  var label  = whole > 0 && half  ? whole + '角半'
-             : whole > 0 && !half ? whole + '角'
-             : half                ? '半角' : '？';
-  return '[' + label + dir + ']';
-}
-
 function measCalc(ph) {
   var i, col, onEl, offEl, dEl, onV, offV, diff, diffStr, tmp, isRef;
+  var gap, dir, absGap, full, whole, half, label;
   for (i = 0; i < COLS.length; i++) {
     col   = COLS[i];
     onEl  = document.getElementById('m' + ph + '_on_'  + col);
@@ -1056,9 +987,18 @@ function measCalc(ph) {
       diff    = Math.round(Math.abs(onV - offV) * 1000) / 1000;
       diffStr = diff.toFixed(2);
       if (diff >= 1.83 && diff <= 1.97) {
-        _setDiff(dEl, diffStr, _judgeLabel(diff), isRef ? 'var(--text-sub)' : '#4ADE80');
+        _setDiff(dEl, diffStr, '[正常]', isRef ? 'var(--text-sub)' : '#4ADE80');
       } else {
-        _setDiff(dEl, diffStr, _judgeLabel(diff), isRef ? 'var(--text-sub)' : (diff >= 1.80 && diff <= 2.00) ? '#fff' : '#ff9800');
+        gap    = Math.round((1.90 - diff) * 1000) / 1000;
+        dir    = gap > 0 ? '緩め' : '締め';
+        absGap = Math.abs(gap);
+        full   = Math.floor(Math.round(absGap / 0.125));
+        whole  = Math.floor(full / 2);
+        half   = (full % 2 === 1);
+        label  = whole > 0 && half  ? whole + '角半'
+               : whole > 0 && !half ? whole + '角'
+               : half                ? '半角' : '？';
+        _setDiff(dEl, diffStr, '[' + label + dir + ']', isRef ? 'var(--text-sub)' : (diff >= 1.80 && diff <= 2.00) ? '#fff' : '#ff9800');
       }
     } else {
       _setDiff(dEl, '—', '', '');
@@ -1712,8 +1652,6 @@ function initSidebar() {
   _refreshStatusRow();
   document.getElementById('kibanInput').value = '';
   document.getElementById('applyBtn').textContent = '測定開始';
-  _phSetupOpen = false;
-  _applyLayout();
 }
 
 function _refreshStatusRow() {
@@ -1737,15 +1675,12 @@ function applySetup() {
   _setMhCur('機番 ' + _saveRaw + '　／　' + _saveStatus + '　測定中');
   _setMhPrev('前回値: 読込中…');
   _clearPrevValues();
-  _phSetupOpen = false;
-  _applyLayout();
   loadPrevValues(_saveRaw);
   showToast('機番 ' + _saveRaw + '・' + _saveStatus + ' で測定開始');
 }
 
 // ヘッダーの機番表示タップ → サイドバーの機番欄にフォーカス（入力しやすいように）
 function reopenSetup() {
-  if (_isPhoneLayout()) { _phSetupOpen = true; _applyLayout(); }
   var el = document.getElementById('kibanInput');
   if (el) { el.focus(); el.select(); }
 }
@@ -2017,6 +1952,223 @@ function loadPatFromFile(fileInput) {
   fileInput.value = '';
 }
 
+// ===== メモページ（端末間共有） =====
+// 端末内：localStorage 'meas_memos_v1'、共有：リポジトリの meas_memo.json（測定ログと同じWorker中継）
+// 各メモは {id, text, updatedAt(ms), deleted}。同期時はidごとに updatedAt が新しい方を採用してマージ。
+// 削除は deleted:true の「削除印」で残す（他端末で復活させないため）。30日経った削除印は掃除。
+var MEMO_KEY = 'meas_memos_v1';
+var MEMO_REPO_PATH = 'meas_memo.json';
+var _memoSelId = null;
+var _memoSyncing = false;
+var _memoSyncTimer = null;
+
+function _loadMemos() {
+  try { var a = JSON.parse(localStorage.getItem(MEMO_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e) { return []; }
+}
+function _saveMemos(arr) {
+  try { localStorage.setItem(MEMO_KEY, JSON.stringify(arr)); } catch(e) {}
+}
+function _memoFind(arr, id) {
+  for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+  return null;
+}
+function _memoFmt(ms) {
+  var d = new Date(ms), p = function(n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function _memoMerge(a, b) {
+  var map = {}, out = [], i, m, k, cutoff = Date.now() - 30 * 86400000;
+  var all = a.concat(b);
+  for (i = 0; i < all.length; i++) {
+    m = all[i];
+    if (!m || !m.id) continue;
+    if (!map[m.id] || (m.updatedAt || 0) > (map[m.id].updatedAt || 0)) map[m.id] = m;
+  }
+  for (k in map) {
+    if (!map.hasOwnProperty(k)) continue;
+    if (map[k].deleted && (map[k].updatedAt || 0) < cutoff) continue;
+    out.push(map[k]);
+  }
+  out.sort(function(x, y) { return (y.updatedAt || 0) - (x.updatedAt || 0); });
+  return out;
+}
+
+function openMemoView() {
+  closeOptionPanel();
+  document.getElementById('memoView').className = 'memo-view show';
+  _renderMemoList();
+  _memoShowEditor();
+  memoSyncNow();
+}
+function closeMemoView() {
+  memoSaveCurrent(false);
+  document.getElementById('memoView').className = 'memo-view';
+}
+
+function _renderMemoList() {
+  var box = document.getElementById('memoList');
+  var arr = _loadMemos(), html = '', i, m, title, n = 0;
+  for (i = 0; i < arr.length; i++) {
+    m = arr[i];
+    if (m.deleted) continue;
+    n++;
+    title = (m.text || '').split('\n')[0].replace(/^\s+|\s+$/g, '') || '（空のメモ）';
+    title = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    html += '<div class="memo-item' + (m.id === _memoSelId ? ' sel' : '') + '" onclick="memoSelect(\'' + m.id + '\')">'
+          + '<div class="memo-item-title">' + title + '</div>'
+          + '<div class="memo-item-date">' + _memoFmt(m.updatedAt || 0) + '</div></div>';
+  }
+  box.innerHTML = n ? html : '<div class="memo-empty">メモはまだありません</div>';
+}
+
+function _memoShowEditor() {
+  var ta = document.getElementById('memoText');
+  var m = _memoSelId ? _memoFind(_loadMemos(), _memoSelId) : null;
+  if (!m || m.deleted) { _memoSelId = null; ta.value = ''; ta.disabled = true; return; }
+  ta.disabled = false;
+  ta.value = m.text || '';
+}
+
+function memoSelect(id) {
+  memoSaveCurrent(false);
+  _memoSelId = id;
+  _renderMemoList();
+  _memoShowEditor();
+}
+
+function memoNew() {
+  memoSaveCurrent(false);
+  var arr = _loadMemos();
+  var m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: '', updatedAt: Date.now(), deleted: false };
+  arr.unshift(m);
+  _saveMemos(arr);
+  _memoSelId = m.id;
+  _renderMemoList();
+  _memoShowEditor();
+  document.getElementById('memoText').focus();
+}
+
+// 編集中のメモを端末に保存。内容が変わっていれば共有も予約（push=trueなら即同期）
+function memoSaveCurrent(push) {
+  if (!_memoSelId) { if (push) memoSyncNow(); return; }
+  var arr = _loadMemos(), m = _memoFind(arr, _memoSelId);
+  if (!m) return;
+  var v = document.getElementById('memoText').value;
+  var changed = (m.text !== v);
+  if (changed) {
+    m.text = v;
+    m.updatedAt = Date.now();
+    _saveMemos(arr);
+    _renderMemoList();
+  }
+  if (push) { memoSyncNow(); showToast('メモを保存しました'); }
+  else if (changed) _memoScheduleSync();
+}
+
+function memoDelete() {
+  if (!_memoSelId) return;
+  if (!confirm('このメモを削除しますか？（他の端末からも消えます）')) return;
+  var arr = _loadMemos(), m = _memoFind(arr, _memoSelId);
+  if (m) { m.deleted = true; m.text = ''; m.updatedAt = Date.now(); _saveMemos(arr); }
+  _memoSelId = null;
+  _renderMemoList();
+  _memoShowEditor();
+  memoSyncNow();
+}
+
+function _memoScheduleSync() {
+  if (_memoSyncTimer) clearTimeout(_memoSyncTimer);
+  _memoSyncTimer = setTimeout(function() { _memoSyncTimer = null; memoSyncNow(); }, 1500);
+}
+
+function _memoSetInfo(s) {
+  var el = document.getElementById('memoSyncInfo');
+  if (el) el.textContent = s;
+}
+
+// GitHubの meas_memo.json と双方向マージ。409（他端末と競合）は取り直して再試行。
+function memoSyncNow() {
+  var pat = _getMeasPat();
+  if (!pat) { _memoSetInfo('端末内のみ（PAT未設定）'); return; }
+  if (!navigator.onLine) { _memoSetInfo('オフライン：端末内に保存済み'); return; }
+  if (_memoSyncing) { _memoScheduleSync(); return; }
+  _memoSyncing = true;
+  _memoSetInfo('同期中…');
+  var apiUrl = MEAS_API_BASE + '/repos/' + MEAS_REPO_OWNER + '/' + MEAS_REPO_NAME + '/contents/' + MEMO_REPO_PATH;
+
+  function done(msg) { _memoSyncing = false; _memoSetInfo(msg); }
+
+  function attempt(triesLeft) {
+    var getXhr = new XMLHttpRequest();
+    getXhr.open('GET', apiUrl + '?t=' + Date.now(), true);
+    getXhr.setRequestHeader('Authorization', 'Bearer ' + pat);
+    getXhr.setRequestHeader('Accept', 'application/vnd.github+json');
+    getXhr.onreadystatechange = function() {
+      if (getXhr.readyState !== 4) return;
+      var sha = null, remote = [];
+      if (getXhr.status === 200) {
+        try {
+          var meta = JSON.parse(getXhr.responseText);
+          sha = meta.sha;
+          remote = JSON.parse(_b64DecodeUtf8(meta.content));
+          if (!Array.isArray(remote)) remote = [];
+        } catch(e) { remote = []; }
+      } else if (getXhr.status !== 404) {
+        _notify('メモ同期NG：取得失敗（status:' + getXhr.status + '）');
+        done('同期失敗（status:' + getXhr.status + '）');
+        return;
+      }
+      // 編集中の内容を先に端末へ確定させてからマージ
+      if (_memoSelId) {
+        var cur = _loadMemos(), cm = _memoFind(cur, _memoSelId), tv = document.getElementById('memoText').value;
+        if (cm && cm.text !== tv) { cm.text = tv; cm.updatedAt = Date.now(); _saveMemos(cur); }
+      }
+      var merged = _memoMerge(_loadMemos(), remote);
+      _saveMemos(merged);
+      _renderMemoList();
+      // 他端末で更新されたメモを開いていたら表示も差し替え
+      if (_memoSelId) {
+        var sm = _memoFind(merged, _memoSelId), ta = document.getElementById('memoText');
+        if (!sm || sm.deleted) { _memoShowEditor(); }
+        else if (sm.text !== ta.value) { ta.value = sm.text; }
+      }
+      if (JSON.stringify(merged) === JSON.stringify(_memoMerge(remote, []))) {
+        done('同期済み ' + _memoFmt(Date.now()));
+        return;
+      }
+      var body = { message: 'メモ更新', content: _b64EncodeUtf8(JSON.stringify(merged, null, 2)), branch: 'main' };
+      if (sha) body.sha = sha;
+      var putXhr = new XMLHttpRequest();
+      putXhr.open('PUT', apiUrl, true);
+      putXhr.setRequestHeader('Authorization', 'Bearer ' + pat);
+      putXhr.setRequestHeader('Accept', 'application/vnd.github+json');
+      putXhr.setRequestHeader('Content-Type', 'application/json');
+      putXhr.onreadystatechange = function() {
+        if (putXhr.readyState !== 4) return;
+        if (putXhr.status === 200 || putXhr.status === 201) {
+          _notify('メモ同期OK');
+          done('同期済み ' + _memoFmt(Date.now()));
+        } else if (putXhr.status === 409 && triesLeft > 0) {
+          setTimeout(function() { attempt(triesLeft - 1); }, 400 + Math.random() * 400);
+        } else {
+          _notify('メモ同期NG：書き込み失敗（status:' + putXhr.status + '）');
+          done('同期失敗（status:' + putXhr.status + '）');
+        }
+      };
+      putXhr.onerror = function() { _notify('メモ同期NG：書き込み通信エラー'); done('同期失敗（通信エラー）'); };
+      putXhr.send(JSON.stringify(body));
+    };
+    getXhr.onerror = function() { _notify('メモ同期NG：取得の通信エラー'); done('同期失敗（通信エラー）'); };
+    getXhr.send();
+  }
+  attempt(3);
+}
+
+// オンライン復帰時、メモ画面を開いていれば自動同期
+window.addEventListener('online', function() {
+  if (document.getElementById('memoView').className.indexOf('show') >= 0) memoSyncNow();
+});
+
 // 履歴画面 ON/OFF
 function toggleHist() {
   _histMode = !_histMode;
@@ -2027,7 +2179,6 @@ function toggleHist() {
     closeOptionPanel(); // オプション展開中にLOGへ移行したら閉じる
     main.style.display = 'none';
     mv.className       = 'hist-view';
-    _setBodyClass('hist-open', true); _phPad();
     btn.classList.add('active');
     _selKiban = null;
     _renderSidebar();  // まず手元の記録をすぐ表示（オフラインでもここまでは出る）
@@ -2045,8 +2196,6 @@ function toggleHist() {
     mv.className       = 'hist-view hidden';
     main.style.display = '';
     btn.classList.remove('active');
-    closeOptionPanel(); // LOG中にオプションを開いたまま測定へ戻った時も閉じる
-    _setBodyClass('hist-open', false); _phPad();
   }
 }
 
@@ -2082,12 +2231,10 @@ function _renderSidebar() {
   }
   // 機番ごとにまとめる。ひとつでも未同期の記録があれば、その機番に「未同期」バッジを付ける。
   // どのステータスが保存済みかも機番ごとに集計してタグ表示する。
-  var order = [], seen = {}, pend = {}, sts = {}, last = {}, cnt = {}, i, kb, st;
+  var order = [], seen = {}, pend = {}, sts = {}, i, kb, st;
   for (i = 0; i < arr.length; i++) {
     kb = arr[i].kiban || '未入力';
-    if (!seen[kb]) { seen[kb] = true; order.push(kb); pend[kb] = false; sts[kb] = {}; last[kb] = ''; cnt[kb] = 0; }
-    cnt[kb]++;
-    if ((arr[i].date || '') > last[kb]) last[kb] = arr[i].date || '';
+    if (!seen[kb]) { seen[kb] = true; order.push(kb); pend[kb] = false; sts[kb] = {}; }
     if (arr[i].pendingSync) pend[kb] = true;
     st = arr[i].status || '';
     if (st) sts[kb][st] = true;
@@ -2102,15 +2249,13 @@ function _renderSidebar() {
     if (!aNum && bNum) return 1;
     return a < b ? -1 : (a > b ? 1 : 0);
   });
-  // 機番1つを1枚のカードにする（2026-10-31〜）。エイジング後（AG後）まで済んだ機番は機番を緑字にする
   var html = '';
   for (i = 0; i < order.length; i++) {
     kb = order[i];
-    html += '<div class="hist-item hist-card' + (kb === _selKiban ? ' selected' : '') + (sts[kb]['エイジング後'] ? ' ag-done' : '') + '">'
+    html += '<div class="hist-item' + (kb === _selKiban ? ' selected' : '') + '">'
           + (pend[kb] ? '<span class="hist-pending">未同期</span>' : '')
           + '<div class="hist-item-kiban">機番 ' + _esc(kb) + '</div>'
           + '<div class="hist-item-tags">' + _statusTagsHtml(sts[kb]) + '</div>'
-          + '<div class="hist-card-meta">' + _esc((last[kb] || '').slice(0, 10)) + '　' + cnt[kb] + '件</div>'
           + '</div>';
   }
   list.innerHTML = html;
@@ -2120,7 +2265,7 @@ function _renderSidebar() {
   var k;
   for (k = 0; k < items.length; k++) {
     (function(kban) {
-      items[k].ontouchend = function(e) { if (!_isTap(e)) return; e.preventDefault(); _selKiban = kban; _renderSidebar(); _renderDetail(kban); };
+      items[k].ontouchend = function(e) { e.preventDefault(); _selKiban = kban; _renderSidebar(); _renderDetail(kban); };
       items[k].onclick    = function()  { _selKiban = kban; _renderSidebar(); _renderDetail(kban); };
     })(order[k]);
   }
@@ -2153,14 +2298,11 @@ function _deleteRecord(rec, kiban) {
   } else {
     _selKiban = null;
     document.getElementById('histDetail').innerHTML = '<div class="hist-detail-empty">←機番を選択</div>';
-    _histShowList();
   }
 }
 
-// 相ごとの結果テーブルHTML生成（詳細画面・印刷プレビュー共用）。
-// withJudge=true（ログ詳細）の時は測定画面と同じく差数の下に判定（[正常]・[半角締め]等）を出し、
-// 〇付き（前回値の引き継ぎ）の値はグレーで出す。印刷用紙は従来どおり差数のみ。
-function _phaseTablesHtml(rec, withJudge) {
+// 相ごとの結果テーブルHTML生成（詳細画面・印刷プレビュー共用）
+function _phaseTablesHtml(rec) {
   var phNames = { u:'U相', v:'V相', w:'W相' };
   var phColors= { u:'hr-ph-u', v:'hr-ph-v', w:'hr-ph-w' };
   var html = '', pi, ph, ci, col, ri, row, dv, cls, dNum, rows2;
@@ -2170,7 +2312,7 @@ function _phaseTablesHtml(rec, withJudge) {
     html += '<table class="hr-tbl"><thead><tr>'
           + '<th style="width:20%"></th><th>B</th><th>A</th><th>R</th>'
           + '</tr></thead><tbody>';
-    rows2 = [['','on'],['','off'],[withJudge ? '判定' : '差数','diff']];
+    rows2 = [['','on'],['','off'],['差数','diff']];
     for (ri = 0; ri < rows2.length; ri++) {
       row = rows2[ri];
       html += '<tr><td class="lbl">' + row[0] + '</td>';
@@ -2182,10 +2324,7 @@ function _phaseTablesHtml(rec, withJudge) {
           cls = dNum >= 1.83 && dNum <= 1.97 ? 'diff-ok'
               : dNum >= 1.80 && dNum <= 2.00 ? 'diff-warn'
               : 'diff-ng';
-          html += '<td class="' + cls + '">' + _esc(dv)
-                + (withJudge ? '<span class="hr-judge">' + _judgeLabel(dNum) + '</span>' : '') + '</td>';
-        } else if (withJudge && /^〇/.test(dv || '')) {
-          html += '<td class="hr-carry">' + _esc(dv) + '</td>';
+          html += '<td class="' + cls + '">' + _esc(dv) + '</td>';
         } else {
           html += '<td>' + _esc(dv || '—') + '</td>';
         }
@@ -2313,11 +2452,9 @@ function _renderDetail(kiban) {
   var detail = document.getElementById('histDetail');
   if (!recs.length) {
     detail.innerHTML = '<div class="hist-detail-empty">←機番を選択</div>';
-    _histShowList();
     return;
   }
-  var html = '<button class="hist-list-back" id="histListBack">◀ 機番一覧へ</button>'
-           + '<div class="hist-detail-hd">'
+  var html = '<div class="hist-detail-hd">'
            +   '<span class="hist-detail-memo">機番 ' + _esc(kiban) + '</span>'
            +   '<button class="hist-print-btn" id="histPrintBtn">🖨 印刷用紙</button>'
            + '</div>';
@@ -2335,7 +2472,7 @@ function _renderDetail(kiban) {
           +   '<span class="hist-rec-date">' + _esc(r.date) + '</span>'
           +   '<button class="hist-rec-del">×</button>'
           + '</div>';
-    html += _phaseTablesHtml(r, true);
+    html += _phaseTablesHtml(r);
     html += '</div>';
   }
 
@@ -2344,12 +2481,6 @@ function _renderDetail(kiban) {
   var pbtn = document.getElementById('histPrintBtn');
   if (pbtn) pbtn.onclick = function() { openPrintPreview(kiban); };
 
-  // スマホ表示：一覧を隠して詳細だけにする（戻るボタンで一覧へ）
-  var hv = document.getElementById('histView');
-  if (hv.className.indexOf('show-detail') < 0) hv.className += ' show-detail';
-  window.scrollTo(0, 0); document.body.scrollTop = 0;
-  document.getElementById('histListBack').onclick = _histShowList;
-
   // 各ステータスの×削除（合成clickの二重発火は _delTouchAt でガード。
   // 起点時刻は confirm 終了後に取り直す＝ログ削除バグと同じ対策）
   var dels = detail.getElementsByClassName('hist-rec-del');
@@ -2357,7 +2488,6 @@ function _renderDetail(kiban) {
   for (k = 0; k < dels.length; k++) {
     (function(rec) {
       dels[k].ontouchend = function(e) {
-        if (!_isTap(e)) return;
         e.preventDefault(); e.stopPropagation();
         _deleteRecord(rec, kiban);
         _delTouchAt = Date.now();
@@ -2371,34 +2501,12 @@ function _renderDetail(kiban) {
   }
 }
 
-// タッチの「タップ」判定：指を置いた所から10px以上動いていたらスクロール操作とみなす。
-// ontouchend で即反応させている所（LOGの機番・記録の×）で、スクロールの指離れを誤ってタップ扱いしないため
-var _touchX = 0, _touchY = 0;
-document.addEventListener('touchstart', function(e) {
-  if (e.touches && e.touches[0]) { _touchX = e.touches[0].clientX; _touchY = e.touches[0].clientY; }
-}, { passive: true });
-function _isTap(e) {
-  var t = e.changedTouches && e.changedTouches[0];
-  return !t || (Math.abs(t.clientX - _touchX) < 10 && Math.abs(t.clientY - _touchY) < 10);
-}
-
-// スマホ表示のLOG：詳細を閉じて機番一覧に戻す
-function _histShowList() {
-  var hv = document.getElementById('histView');
-  hv.className = hv.className.replace(/\s*show-detail/g, '');
-  window.scrollTo(0, 0); document.body.scrollTop = 0;
-}
-
 function _esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// 本体(Wm2B)に埋め込まれず単独で開いているか（ホームへ戻るボタンの表示に使う）
-if (window.top === window) document.documentElement.classList.add('solo');
-
 // ===== SW登録 =====
-// Wm2B本体の電卓タブに埋め込まれている時（iframe）は登録しない（本体の画面までこのSWの管理下に入るため）
-if ('serviceWorker' in navigator && window.top === window) {
+if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('meas_sw.js').catch(function() {});
 }
 
@@ -2462,14 +2570,6 @@ window.onload = function() {
     })(kmBtns[i]);
   }
   _applyKeypadMode();
-  var lyBtns = document.getElementById('lyModeRow').getElementsByTagName('button');
-  for (i = 0; i < lyBtns.length; i++) {
-    lyBtns[i].onclick = (function(b) {
-      return function() { setLayoutMode(b.getAttribute('data-mode')); };
-    })(lyBtns[i]);
-  }
-  _applyLayout();
-  window.addEventListener('resize', _applyLayout, false);   // 回転・ウィンドウ幅の変更で自動判定をやり直す
 
   // ×ボタン → 1.5秒長押しで削除（誤タップ防止）
   btns = document.getElementsByTagName('button');
