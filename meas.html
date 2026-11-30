@@ -726,7 +726,7 @@
   <div class="save-kiban-row" style="margin-bottom:4px;">
     <span class="save-kiban-label">キーパッド</span>
     <span id="kpModeInfo" style="font-size:10px;color:var(--text-faint);"></span>
-    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1130b</span>
+    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1130c</span>
   </div>
   <div class="kp-mode-row" id="kpModeRow">
     <button class="kp-mode-btn" data-mode="auto">自動</button>
@@ -2098,9 +2098,31 @@ function memoSyncNow() {
 
   function done(msg) { _memoSyncing = false; _memoSetInfo(msg); }
 
-  function attempt(triesLeft) {
+  // 409（sha不一致）対策：ファイル単体GETが古い内容を返すことがあるため、
+  // ルートのファイル一覧（別の取得経路）から最新shaを取り直す
+  function freshSha(cb) {
+    var lx = new XMLHttpRequest();
+    lx.open('GET', MEAS_API_BASE + '/repos/' + MEAS_REPO_OWNER + '/' + MEAS_REPO_NAME + '/contents?ref=main&t=' + Date.now(), true);
+    lx.setRequestHeader('Authorization', 'Bearer ' + pat);
+    lx.setRequestHeader('Accept', 'application/vnd.github+json');
+    lx.onreadystatechange = function() {
+      if (lx.readyState !== 4) return;
+      var s = null;
+      if (lx.status === 200) {
+        try {
+          var list = JSON.parse(lx.responseText);
+          for (var i = 0; i < list.length; i++) if (list[i].name === MEMO_REPO_PATH) { s = list[i].sha; break; }
+        } catch(e) {}
+      }
+      cb(s);
+    };
+    lx.onerror = function() { cb(null); };
+    lx.send();
+  }
+
+  function attempt(triesLeft, forceSha) {
     var getXhr = new XMLHttpRequest();
-    getXhr.open('GET', apiUrl + '?t=' + Date.now(), true);
+    getXhr.open('GET', apiUrl + '?ref=main&t=' + Date.now(), true);
     getXhr.setRequestHeader('Authorization', 'Bearer ' + pat);
     getXhr.setRequestHeader('Accept', 'application/vnd.github+json');
     getXhr.onreadystatechange = function() {
@@ -2139,6 +2161,7 @@ function memoSyncNow() {
         return;
       }
       var body = { message: 'メモ更新', content: _b64EncodeUtf8(JSON.stringify(merged, null, 2)), branch: 'main' };
+      if (forceSha) sha = forceSha;
       if (sha) body.sha = sha;
       var putXhr = new XMLHttpRequest();
       putXhr.open('PUT', apiUrl, true);
@@ -2151,12 +2174,18 @@ function memoSyncNow() {
           _notify('メモ同期OK');
           done('同期済み ' + _memoFmt(Date.now()));
         } else if ((putXhr.status === 409 || putXhr.status === 422) && triesLeft > 0) {
-          // 409/422：他端末が先に作成・更新してshaがずれた → 取り直して再試行
-          setTimeout(function() { attempt(triesLeft - 1); }, 400 + Math.random() * 400);
+          // 409/422：shaがずれた → ファイル一覧から最新shaを取り直して再試行
+          var sentSha = sha;
+          setTimeout(function() {
+            freshSha(function(s2) {
+              _notify('メモ同期：sha再取得（送信 ' + String(sentSha || 'なし').slice(0, 7) + ' → 最新 ' + String(s2 || '不明').slice(0, 7) + '）');
+              attempt(triesLeft - 1, s2);
+            });
+          }, 400 + Math.random() * 400);
         } else {
           var why = '';
           try { why = JSON.parse(putXhr.responseText).message || ''; } catch(e) {}
-          _notify('メモ同期NG：書き込み失敗（status:' + putXhr.status + (why ? ' ' + why : '') + '）');
+          _notify('メモ同期NG：書き込み失敗（status:' + putXhr.status + (why ? ' ' + why : '') + ' / 送信sha ' + String(sha || 'なし').slice(0, 7) + '）');
           done('同期失敗（status:' + putXhr.status + '）');
         }
       };
