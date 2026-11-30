@@ -726,7 +726,7 @@
   <div class="save-kiban-row" style="margin-bottom:4px;">
     <span class="save-kiban-label">キーパッド</span>
     <span id="kpModeInfo" style="font-size:10px;color:var(--text-faint);"></span>
-    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1130a</span>
+    <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">版 1130b</span>
   </div>
   <div class="kp-mode-row" id="kpModeRow">
     <button class="kp-mode-btn" data-mode="auto">自動</button>
@@ -2114,7 +2114,9 @@ function memoSyncNow() {
           if (!Array.isArray(remote)) remote = [];
         } catch(e) { remote = []; }
       } else if (getXhr.status !== 404) {
-        _notify('メモ同期NG：取得失敗（status:' + getXhr.status + '）');
+        var gwhy = '';
+        try { gwhy = JSON.parse(getXhr.responseText).message || ''; } catch(e) {}
+        _notify('メモ同期NG：取得失敗（status:' + getXhr.status + (gwhy ? ' ' + gwhy : '') + '）');
         done('同期失敗（status:' + getXhr.status + '）');
         return;
       }
@@ -2148,10 +2150,13 @@ function memoSyncNow() {
         if (putXhr.status === 200 || putXhr.status === 201) {
           _notify('メモ同期OK');
           done('同期済み ' + _memoFmt(Date.now()));
-        } else if (putXhr.status === 409 && triesLeft > 0) {
+        } else if ((putXhr.status === 409 || putXhr.status === 422) && triesLeft > 0) {
+          // 409/422：他端末が先に作成・更新してshaがずれた → 取り直して再試行
           setTimeout(function() { attempt(triesLeft - 1); }, 400 + Math.random() * 400);
         } else {
-          _notify('メモ同期NG：書き込み失敗（status:' + putXhr.status + '）');
+          var why = '';
+          try { why = JSON.parse(putXhr.responseText).message || ''; } catch(e) {}
+          _notify('メモ同期NG：書き込み失敗（status:' + putXhr.status + (why ? ' ' + why : '') + '）');
           done('同期失敗（status:' + putXhr.status + '）');
         }
       };
